@@ -6,7 +6,14 @@ import os
 from retro_arcade.config import ArcadeConfig
 from retro_arcade.scoreboard import ScoreManager
 from retro_arcade.audio import SoundManager
-from retro_arcade.games import PongGame, SnakeGame, BreakoutGame, GameState
+from retro_arcade.games import (
+    PongGame,
+    SnakeGame,
+    BreakoutGame,
+    InvadersGame,
+    GameState,
+)
+from retro_arcade.games.invaders import Projectile
 from retro_arcade.physics import Vector2D
 
 
@@ -110,6 +117,61 @@ class TestHeadlessGames(unittest.TestCase):
         game.update(0.016)
         self.assertEqual(game.lives, self.config.breakout_lives - 1)
         self.assertTrue(game.ball_attached)
+
+        game.cleanup()
+
+    def test_invaders_game_headless_lifecycle(self):
+        game = InvadersGame(self.config, self.scoreboard, self.sound, screen=None, rng_seed=7)
+        game.setup()
+        self.assertEqual(game.state, GameState.PLAYING)
+        expected_aliens = self.config.invaders_rows * self.config.invaders_cols
+        self.assertEqual(len(game.invaders), expected_aliens)
+        self.assertGreater(len(game.shields), 0)
+
+        # Move player starfighter right
+        game.set_player_intent(1.0)
+        game.update(0.05)
+        self.assertGreater(game.player_x, 0.0)
+        game.set_player_intent(0.0)
+
+        # Fire player laser and respect cooldown
+        self.assertTrue(game.fire_player_laser())
+        self.assertFalse(game.fire_player_laser())
+
+        # Direct hit on bottom-most invader
+        target = game.invaders[-1]
+        game.projectiles.append(
+            Projectile(
+                pos=Vector2D(target.box.center_x, target.box.center_y),
+                vel=Vector2D(0.0, 0.0),
+                is_player=True,
+            )
+        )
+        game.update(0.016)
+        self.assertTrue(target.is_destroyed)
+        self.assertEqual(game.aliens_defeated, 1)
+        self.assertGreater(game.score, 0)
+
+        # Wave clear advances to Wave 2
+        for inv in game.invaders:
+            inv.health = 0
+        game.update(0.016)
+        self.assertEqual(game.wave, 2)
+        self.assertEqual(sum(1 for inv in game.invaders if not inv.is_destroyed), expected_aliens)
+
+        # Enemy projectile hit reduces lives to game over
+        game.lives = 1
+        game.projectiles.append(
+            Projectile(
+                pos=Vector2D(game.player_x, game.player_y),
+                vel=Vector2D(0.0, 0.0),
+                is_player=False,
+            )
+        )
+        game.update(0.016)
+        self.assertEqual(game.lives, 0)
+        self.assertEqual(game.state, GameState.GAME_OVER)
+        self.assertGreater(self.scoreboard.data["invaders"]["games_played"], 0)
 
         game.cleanup()
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 from typing import Optional, List, Callable, Any
-from .config import ArcadeConfig
+from .config import ArcadeConfig, THEMES
 from .audio import SoundManager
 from .scoreboard import ScoreManager
 
@@ -15,8 +15,9 @@ class ArcadeMenu:
         ("2. RETRO PONG (2P LOCAL)", "pong_2p"),
         ("3. NEON CYBER SNAKE", "snake"),
         ("4. QUANTUM BREAKOUT", "breakout"),
-        ("5. HALL OF FAME (SCORES)", "leaderboard"),
-        ("6. EXIT ARCADE", "exit"),
+        ("5. CYBER INVADERS", "invaders"),
+        ("6. HALL OF FAME (SCORES)", "leaderboard"),
+        ("7. EXIT ARCADE", "exit"),
     ]
 
     def __init__(
@@ -64,6 +65,21 @@ class ArcadeMenu:
         self.screen.onkeypress(self.activate_selection, "Return")
         self.screen.onkeypress(self.activate_selection, "space")
         self.screen.onkeypress(self.handle_back, "Escape")
+        self.screen.onkeypress(self.cycle_theme, "t")
+        self.screen.onkeypress(self.cycle_theme, "T")
+
+    def cycle_theme(self) -> None:
+        """Cycle through visual color themes live from the menu."""
+        if self.showing_leaderboard:
+            return
+        theme_keys = list(THEMES.keys())
+        current_idx = theme_keys.index(self.config.theme_name) if self.config.theme_name in theme_keys else 0
+        self.config.theme_name = theme_keys[(current_idx + 1) % len(theme_keys)]
+        self.sound.play("menu_select")
+        if self.screen:
+            self.screen.bgcolor(self.config.theme.bg_color)
+            self.screen.title(f"{self.config.window_title} - [{self.config.theme.name}]")
+        self.render()
 
     def move_up(self) -> None:
         if self.showing_leaderboard:
@@ -131,8 +147,8 @@ class ArcadeMenu:
         self.t_menu.write("Select a game using [UP/DOWN] or [W/S] and press [ENTER]", align="center", font=("Courier", 11, "normal"))
 
         # Menu options
-        start_y = 40
-        spacing = 42
+        start_y = 65
+        spacing = 36
         for idx, (label, _) in enumerate(self.MENU_ITEMS):
             y = start_y - (idx * spacing)
             self.t_menu.goto(0, y)
@@ -149,7 +165,11 @@ class ArcadeMenu:
         # Footer
         self.t_menu.goto(0, -230)
         self.t_menu.color(theme.border_color)
-        self.t_menu.write("Theme: " + theme.name + " | Built with Python Standard Library", align="center", font=("Courier", 10, "italic"))
+        self.t_menu.write(
+            f"Theme: {theme.name} ([T] Cycle) | Built with Python Standard Library",
+            align="center",
+            font=("Courier", 10, "italic"),
+        )
 
         self.screen.update()
 
@@ -182,6 +202,15 @@ class ArcadeMenu:
         bk_stats = self.scoreboard.data.get("breakout", {})
         self.t_menu.write(
             f"Breakout High Score: {bk_stats.get('high_score', 0)} pts | Max Bricks: {bk_stats.get('max_bricks_cleared', 0)}",
+            align="center",
+            font=("Courier", 12, "bold"),
+        )
+
+        self.t_menu.goto(0, 30)
+        self.t_menu.color(theme.secondary)
+        inv_stats = self.scoreboard.data.get("invaders", {})
+        self.t_menu.write(
+            f"Cyber Invaders High Score: {inv_stats.get('high_score', 0)} pts | Max Wave: {inv_stats.get('max_wave', 1)}",
             align="center",
             font=("Courier", 12, "bold"),
         )

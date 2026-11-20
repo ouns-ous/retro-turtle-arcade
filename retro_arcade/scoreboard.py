@@ -38,6 +38,13 @@ class ScoreManager:
             "games_played": 0,
             "leaderboard": [],
         },
+        "invaders": {
+            "high_score": 0,
+            "max_wave": 1,
+            "total_aliens_defeated": 0,
+            "games_played": 0,
+            "leaderboard": [],
+        },
     }
 
     def __init__(self, filepath: str = "scores.json"):
@@ -136,6 +143,35 @@ class ScoreManager:
         self.save()
         return is_new_high
 
+    # Cyber Invaders stats
+    def record_invaders_score(
+        self, player: str, score: int, wave: int, aliens_defeated: int
+    ) -> bool:
+        """Records a Cyber Invaders run. Returns True if new high score."""
+        i_stats = self.data["invaders"]
+        i_stats["games_played"] = i_stats.get("games_played", 0) + 1
+        i_stats["total_aliens_defeated"] = (
+            i_stats.get("total_aliens_defeated", 0) + aliens_defeated
+        )
+        is_new_high = score > i_stats.get("high_score", 0)
+        if is_new_high:
+            i_stats["high_score"] = score
+        if wave > i_stats.get("max_wave", 1):
+            i_stats["max_wave"] = wave
+
+        leaderboard = i_stats.setdefault("leaderboard", [])
+        leaderboard.append({
+            "player": player,
+            "score": score,
+            "wave": wave,
+            "aliens": aliens_defeated,
+            "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+        leaderboard.sort(key=lambda x: x["score"], reverse=True)
+        i_stats["leaderboard"] = leaderboard[:10]
+        self.save()
+        return is_new_high
+
     def format_leaderboard_text(self) -> str:
         """Generate formatted ASCII tables for console output."""
         lines = [
@@ -178,6 +214,25 @@ class ScoreManager:
                 bk = str(entry.get("bricks", 0)).rjust(6)
                 dt = entry.get("date", "")
                 lines.append(f"  #{idx:<3} | {p_name} | {sc} | {bk} | {dt}")
+        else:
+            lines.append("  (No games recorded yet)")
+
+        inv_stats = self.data["invaders"]
+        lines.extend([
+            "",
+            "--- 4. CYBER INVADERS TOP SCORES ---",
+            f"  High Score: {inv_stats.get('high_score', 0)} pts  |  Max Wave: {inv_stats.get('max_wave', 1)}  |  Aliens Defeated: {inv_stats.get('total_aliens_defeated', 0)}",
+        ])
+        inv_board = inv_stats.get("leaderboard", [])
+        if inv_board:
+            lines.append("  Rank | Player         | Score  | Wave   | Date")
+            lines.append("  " + "-" * 52)
+            for idx, entry in enumerate(inv_board[:5], 1):
+                p_name = entry.get("player", "Player")[:14].ljust(14)
+                sc = str(entry.get("score", 0)).rjust(6)
+                wv = str(entry.get("wave", 1)).rjust(6)
+                dt = entry.get("date", "")
+                lines.append(f"  #{idx:<3} | {p_name} | {sc} | {wv} | {dt}")
         else:
             lines.append("  (No games recorded yet)")
 

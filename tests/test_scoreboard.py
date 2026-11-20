@@ -19,6 +19,8 @@ class TestScoreManager(unittest.TestCase):
         self.assertEqual(self.mgr.data["pong"]["player_wins"], 0)
         self.assertEqual(self.mgr.data["snake"]["high_score"], 0)
         self.assertEqual(self.mgr.data["breakout"]["high_score"], 0)
+        self.assertEqual(self.mgr.data["invaders"]["high_score"], 0)
+        self.assertEqual(self.mgr.data["invaders"]["max_wave"], 1)
 
     def test_record_pong_result(self):
         self.mgr.record_pong_result("Player 1", 5, 3, 12)
@@ -47,12 +49,26 @@ class TestScoreManager(unittest.TestCase):
         self.assertEqual(self.mgr.data["breakout"]["high_score"], 500)
         self.assertEqual(self.mgr.data["breakout"]["max_bricks_cleared"], 25)
 
+    def test_record_invaders_score(self):
+        is_high = self.mgr.record_invaders_score("StarPilot", 850, 3, 42)
+        self.assertTrue(is_high)
+        self.assertEqual(self.mgr.data["invaders"]["high_score"], 850)
+        self.assertEqual(self.mgr.data["invaders"]["max_wave"], 3)
+        self.assertEqual(self.mgr.data["invaders"]["total_aliens_defeated"], 42)
+
+        is_high_lower = self.mgr.record_invaders_score("StarPilot", 300, 2, 12)
+        self.assertFalse(is_high_lower)
+        self.assertEqual(self.mgr.data["invaders"]["high_score"], 850)
+        self.assertEqual(self.mgr.data["invaders"]["total_aliens_defeated"], 54)
+
     def test_format_leaderboard_text(self):
         self.mgr.record_snake_score("PlayerOne", 120, 10)
+        self.mgr.record_invaders_score("AceDefender", 640, 2, 32)
         text = self.mgr.format_leaderboard_text()
         self.assertIn("RETRO TURTLE ARCADE - HALL OF FAME", text)
         self.assertIn("PlayerOne", text)
-        self.assertIn("120", text)
+        self.assertIn("AceDefender", text)
+        self.assertIn("CYBER INVADERS TOP SCORES", text)
 
 
 if __name__ == "__main__":

@@ -93,6 +93,13 @@ class ArcadeConfig:
     breakout_lives: int = 3
     breakout_paddle_speed: float = 35.0
 
+    # Cyber Invaders settings
+    invaders_rows: int = 4
+    invaders_cols: int = 8
+    invaders_lives: int = 3
+    invaders_player_speed: float = 280.0
+    invaders_fire_cooldown: float = 0.35
+
     @property
     def theme(self) -> Theme:
         return THEMES.get(self.theme_name, THEMES["neon"])

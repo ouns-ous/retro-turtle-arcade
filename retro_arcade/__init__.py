@@ -4,7 +4,7 @@ A modular, cross-platform arcade suite and physics playground
 built entirely with Python's Turtle and Tkinter standard libraries.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __author__ = "ouns oussama"
 
 from .config import Theme, ArcadeConfig

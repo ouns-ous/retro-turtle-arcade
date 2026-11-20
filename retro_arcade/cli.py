@@ -7,7 +7,7 @@ from .config import ArcadeConfig, THEMES
 from .scoreboard import ScoreManager
 from .audio import SoundManager
 from .engine import ArcadeEngine
-from .games import PongGame, SnakeGame, BreakoutGame
+from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame
 from . import __version__
 
 
@@ -18,7 +18,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--game",
-        choices=["menu", "pong", "snake", "breakout"],
+        choices=["menu", "pong", "snake", "breakout", "invaders"],
         default="menu",
         help="Directly launch a specific game or open the main menu (default: menu)",
     )
@@ -52,7 +52,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--headless-sim",
-        choices=["pong", "snake", "breakout"],
+        choices=["pong", "snake", "breakout", "invaders"],
         help="Run a headless physics simulation benchmark without launching a GUI",
     )
     parser.add_argument(
@@ -122,6 +122,27 @@ def run_headless_simulation(game_name: str, steps: int, config: ArcadeConfig) ->
         print(f"  Score: {game.score}")
         print(f"  Remaining Lives: {game.lives}")
 
+    elif game_name == "invaders":
+        game = InvadersGame(config, score_mgr, sound_mgr, screen=None, rng_seed=42)
+        game.setup()
+        for _ in range(steps):
+            alive = [inv for inv in game.invaders if not inv.is_destroyed]
+            if alive:
+                target_x = alive[0].box.center_x
+                if target_x > game.player_x + 4:
+                    game.set_player_intent(1.0)
+                elif target_x < game.player_x - 4:
+                    game.set_player_intent(-1.0)
+                else:
+                    game.set_player_intent(0.0)
+                game.fire_player_laser()
+            game.update(0.016)
+        print("Simulation completed successfully.")
+        print(f"  Wave: {game.wave}")
+        print(f"  Aliens Defeated: {game.aliens_defeated}")
+        print(f"  Score: {game.score}")
+        print(f"  Remaining Lives: {game.lives}")
+
     print("[Simulation] Physics, collision detection, and score records verified 100% OK!\n")
 
 
@@ -155,6 +176,8 @@ def main() -> None:
             engine.launch_activity("snake")
         elif args.game == "breakout":
             engine.launch_activity("breakout")
+        elif args.game == "invaders":
+            engine.launch_activity("invaders")
 
         engine.is_running = True
         engine._schedule_tick()

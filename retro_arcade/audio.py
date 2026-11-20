@@ -27,6 +27,8 @@ class SoundManager:
         "powerup": (950, 70),
         "brick_break": (640, 30),
         "menu_select": (600, 30),
+        "laser": (920, 40),
+        "explosion": (160, 140),
     }
 
     def __init__(self, enabled: bool = True):

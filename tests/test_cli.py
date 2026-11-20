@@ -30,6 +30,20 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(args.theme, "synthwave")
             self.assertTrue(args.mute)
 
+    def test_invaders_cli_and_headless_sim(self):
+        with patch("sys.argv", [
+            "retro-arcade",
+            "--game", "invaders",
+            "--headless-sim", "invaders",
+            "--sim-steps", "50",
+            "--mute",
+        ]):
+            args = parse_arguments()
+            self.assertEqual(args.game, "invaders")
+            self.assertEqual(args.headless_sim, "invaders")
+            self.assertEqual(args.sim_steps, 50)
+            self.assertTrue(args.mute)
+
 
 if __name__ == "__main__":
     unittest.main()

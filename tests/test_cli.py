@@ -44,6 +44,20 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(args.sim_steps, 50)
             self.assertTrue(args.mute)
 
+    def test_memory_cli_and_headless_sim(self):
+        with patch("sys.argv", [
+            "retro-arcade",
+            "--game", "memory",
+            "--headless-sim", "memory",
+            "--sim-steps", "80",
+            "--mute",
+        ]):
+            args = parse_arguments()
+            self.assertEqual(args.game, "memory")
+            self.assertEqual(args.headless_sim, "memory")
+            self.assertEqual(args.sim_steps, 80)
+            self.assertTrue(args.mute)
+
 
 if __name__ == "__main__":
     unittest.main()

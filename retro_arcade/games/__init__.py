@@ -5,6 +5,7 @@ from .pong import PongGame
 from .snake import SnakeGame
 from .breakout import BreakoutGame
 from .invaders import InvadersGame
+from .memory import MemoryGame
 
 __all__ = [
     "BaseGame",
@@ -13,4 +14,5 @@ __all__ = [
     "SnakeGame",
     "BreakoutGame",
     "InvadersGame",
+    "MemoryGame",
 ]

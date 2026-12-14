@@ -7,7 +7,7 @@ from typing import Optional
 from .config import ArcadeConfig
 from .scoreboard import ScoreManager
 from .audio import SoundManager
-from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame
+from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame, MemoryGame
 from .menu import ArcadeMenu
 
 
@@ -96,6 +96,10 @@ class ArcadeEngine:
             )
         elif action == "invaders":
             self.current_game = InvadersGame(
+                self.config, self.scoreboard, self.sound, self.screen
+            )
+        elif action == "memory":
+            self.current_game = MemoryGame(
                 self.config, self.scoreboard, self.sound, self.screen
             )
 

@@ -29,6 +29,9 @@ class SoundManager:
         "menu_select": (600, 30),
         "laser": (920, 40),
         "explosion": (160, 140),
+        "flip": (680, 30),
+        "match": (1040, 80),
+        "mismatch": (260, 90),
     }
 
     def __init__(self, enabled: bool = True):

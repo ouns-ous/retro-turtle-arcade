@@ -16,8 +16,9 @@ class ArcadeMenu:
         ("3. NEON CYBER SNAKE", "snake"),
         ("4. QUANTUM BREAKOUT", "breakout"),
         ("5. CYBER INVADERS", "invaders"),
-        ("6. HALL OF FAME (SCORES)", "leaderboard"),
-        ("7. EXIT ARCADE", "exit"),
+        ("6. NEON MEMORY MATRIX", "memory"),
+        ("7. HALL OF FAME (SCORES)", "leaderboard"),
+        ("8. EXIT ARCADE", "exit"),
     ]
 
     def __init__(
@@ -147,8 +148,8 @@ class ArcadeMenu:
         self.t_menu.write("Select a game using [UP/DOWN] or [W/S] and press [ENTER]", align="center", font=("Courier", 11, "normal"))
 
         # Menu options
-        start_y = 65
-        spacing = 36
+        start_y = 75
+        spacing = 32
         for idx, (label, _) in enumerate(self.MENU_ITEMS):
             y = start_y - (idx * spacing)
             self.t_menu.goto(0, y)
@@ -211,6 +212,15 @@ class ArcadeMenu:
         inv_stats = self.scoreboard.data.get("invaders", {})
         self.t_menu.write(
             f"Cyber Invaders High Score: {inv_stats.get('high_score', 0)} pts | Max Wave: {inv_stats.get('max_wave', 1)}",
+            align="center",
+            font=("Courier", 12, "bold"),
+        )
+
+        self.t_menu.goto(0, -10)
+        self.t_menu.color(theme.primary)
+        mem_stats = self.scoreboard.data.get("memory", {})
+        self.t_menu.write(
+            f"Memory Matrix High Score: {mem_stats.get('high_score', 0)} pts | Best Combo: {mem_stats.get('best_combo', 0)}x",
             align="center",
             font=("Courier", 12, "bold"),
         )

@@ -11,6 +11,7 @@ from retro_arcade.games import (
     SnakeGame,
     BreakoutGame,
     InvadersGame,
+    MemoryGame,
     GameState,
 )
 from retro_arcade.games.invaders import Projectile
@@ -60,6 +61,57 @@ class TestHeadlessGames(unittest.TestCase):
 
         game.cleanup()
 
+    def test_memory_game_headless_lifecycle(self):
+        game = MemoryGame(self.config, self.scoreboard, self.sound, screen=None, rng_seed=11)
+        game.setup()
+        self.assertEqual(game.state, GameState.PLAYING)
+        self.assertEqual(game.stage, 1)
+        self.assertEqual(len(game.tiles), 12)
+
+        # Cursor wrap-around movement
+        game.move_cursor(-1, -1)
+        self.assertEqual((game.cursor_row, game.cursor_col), (game.rows - 1, game.cols - 1))
+
+        # Trigger a deliberate mismatch and verify reveal delay flips tiles back
+        first_tile = game.tiles[0]
+        mismatch_tile = next(t for t in game.tiles[1:] if t.pair_id != first_tile.pair_id)
+        self.assertTrue(game.flip_card(first_tile.row, first_tile.col))
+        self.assertTrue(game.flip_card(mismatch_tile.row, mismatch_tile.col))
+        self.assertEqual(game.moves, 1)
+        self.assertEqual(game.combo, 0)
+        self.assertGreater(game.mismatch_timer, 0.0)
+        # Blocked while mismatch reveal timer is active
+        self.assertFalse(game.flip_card(0, 1))
+
+        game.update(self.config.memory_mismatch_delay + 0.05)
+        self.assertEqual(game.mismatch_timer, 0.0)
+        self.assertFalse(first_tile.is_flipped)
+        self.assertFalse(mismatch_tile.is_flipped)
+
+        # Mouse click hit-test on a matching pair
+        partner = next(t for t in game.tiles[1:] if t.pair_id == first_tile.pair_id)
+        self.assertTrue(game.handle_click(first_tile.box.center_x, first_tile.box.center_y))
+        self.assertTrue(game.handle_click(partner.box.center_x, partner.box.center_y))
+        self.assertTrue(first_tile.is_matched)
+        self.assertTrue(partner.is_matched)
+        self.assertEqual(game.combo, 1)
+        self.assertGreater(game.score, 0)
+
+        # Clear remaining pairs across all 3 stages to reach Victory
+        while game.state == GameState.PLAYING:
+            unmatched = [t for t in game.tiles if not t.is_matched]
+            a = unmatched[0]
+            b = next(t for t in unmatched[1:] if t.pair_id == a.pair_id)
+            self.assertTrue(game.flip_card(a.row, a.col))
+            self.assertTrue(game.flip_card(b.row, b.col))
+
+        self.assertEqual(game.state, GameState.VICTORY)
+        self.assertEqual(game.stage, 3)
+        self.assertGreater(self.scoreboard.data["memory"]["games_played"], 0)
+        self.assertEqual(self.scoreboard.data["memory"]["high_score"], game.score)
+
+        game.cleanup()
+
     def test_snake_game_headless_lifecycle(self):
         game = SnakeGame(self.config, self.scoreboard, self.sound, screen=None)
         game.setup()
@@ -95,6 +147,57 @@ class TestHeadlessGames(unittest.TestCase):
 
         game.cleanup()
 
+    def test_memory_game_headless_lifecycle(self):
+        game = MemoryGame(self.config, self.scoreboard, self.sound, screen=None, rng_seed=11)
+        game.setup()
+        self.assertEqual(game.state, GameState.PLAYING)
+        self.assertEqual(game.stage, 1)
+        self.assertEqual(len(game.tiles), 12)
+
+        # Cursor wrap-around movement
+        game.move_cursor(-1, -1)
+        self.assertEqual((game.cursor_row, game.cursor_col), (game.rows - 1, game.cols - 1))
+
+        # Trigger a deliberate mismatch and verify reveal delay flips tiles back
+        first_tile = game.tiles[0]
+        mismatch_tile = next(t for t in game.tiles[1:] if t.pair_id != first_tile.pair_id)
+        self.assertTrue(game.flip_card(first_tile.row, first_tile.col))
+        self.assertTrue(game.flip_card(mismatch_tile.row, mismatch_tile.col))
+        self.assertEqual(game.moves, 1)
+        self.assertEqual(game.combo, 0)
+        self.assertGreater(game.mismatch_timer, 0.0)
+        # Blocked while mismatch reveal timer is active
+        self.assertFalse(game.flip_card(0, 1))
+
+        game.update(self.config.memory_mismatch_delay + 0.05)
+        self.assertEqual(game.mismatch_timer, 0.0)
+        self.assertFalse(first_tile.is_flipped)
+        self.assertFalse(mismatch_tile.is_flipped)
+
+        # Mouse click hit-test on a matching pair
+        partner = next(t for t in game.tiles[1:] if t.pair_id == first_tile.pair_id)
+        self.assertTrue(game.handle_click(first_tile.box.center_x, first_tile.box.center_y))
+        self.assertTrue(game.handle_click(partner.box.center_x, partner.box.center_y))
+        self.assertTrue(first_tile.is_matched)
+        self.assertTrue(partner.is_matched)
+        self.assertEqual(game.combo, 1)
+        self.assertGreater(game.score, 0)
+
+        # Clear remaining pairs across all 3 stages to reach Victory
+        while game.state == GameState.PLAYING:
+            unmatched = [t for t in game.tiles if not t.is_matched]
+            a = unmatched[0]
+            b = next(t for t in unmatched[1:] if t.pair_id == a.pair_id)
+            self.assertTrue(game.flip_card(a.row, a.col))
+            self.assertTrue(game.flip_card(b.row, b.col))
+
+        self.assertEqual(game.state, GameState.VICTORY)
+        self.assertEqual(game.stage, 3)
+        self.assertGreater(self.scoreboard.data["memory"]["games_played"], 0)
+        self.assertEqual(self.scoreboard.data["memory"]["high_score"], game.score)
+
+        game.cleanup()
+
     def test_breakout_game_headless_lifecycle(self):
         game = BreakoutGame(self.config, self.scoreboard, self.sound, screen=None)
         game.setup()
@@ -117,6 +220,57 @@ class TestHeadlessGames(unittest.TestCase):
         game.update(0.016)
         self.assertEqual(game.lives, self.config.breakout_lives - 1)
         self.assertTrue(game.ball_attached)
+
+        game.cleanup()
+
+    def test_memory_game_headless_lifecycle(self):
+        game = MemoryGame(self.config, self.scoreboard, self.sound, screen=None, rng_seed=11)
+        game.setup()
+        self.assertEqual(game.state, GameState.PLAYING)
+        self.assertEqual(game.stage, 1)
+        self.assertEqual(len(game.tiles), 12)
+
+        # Cursor wrap-around movement
+        game.move_cursor(-1, -1)
+        self.assertEqual((game.cursor_row, game.cursor_col), (game.rows - 1, game.cols - 1))
+
+        # Trigger a deliberate mismatch and verify reveal delay flips tiles back
+        first_tile = game.tiles[0]
+        mismatch_tile = next(t for t in game.tiles[1:] if t.pair_id != first_tile.pair_id)
+        self.assertTrue(game.flip_card(first_tile.row, first_tile.col))
+        self.assertTrue(game.flip_card(mismatch_tile.row, mismatch_tile.col))
+        self.assertEqual(game.moves, 1)
+        self.assertEqual(game.combo, 0)
+        self.assertGreater(game.mismatch_timer, 0.0)
+        # Blocked while mismatch reveal timer is active
+        self.assertFalse(game.flip_card(0, 1))
+
+        game.update(self.config.memory_mismatch_delay + 0.05)
+        self.assertEqual(game.mismatch_timer, 0.0)
+        self.assertFalse(first_tile.is_flipped)
+        self.assertFalse(mismatch_tile.is_flipped)
+
+        # Mouse click hit-test on a matching pair
+        partner = next(t for t in game.tiles[1:] if t.pair_id == first_tile.pair_id)
+        self.assertTrue(game.handle_click(first_tile.box.center_x, first_tile.box.center_y))
+        self.assertTrue(game.handle_click(partner.box.center_x, partner.box.center_y))
+        self.assertTrue(first_tile.is_matched)
+        self.assertTrue(partner.is_matched)
+        self.assertEqual(game.combo, 1)
+        self.assertGreater(game.score, 0)
+
+        # Clear remaining pairs across all 3 stages to reach Victory
+        while game.state == GameState.PLAYING:
+            unmatched = [t for t in game.tiles if not t.is_matched]
+            a = unmatched[0]
+            b = next(t for t in unmatched[1:] if t.pair_id == a.pair_id)
+            self.assertTrue(game.flip_card(a.row, a.col))
+            self.assertTrue(game.flip_card(b.row, b.col))
+
+        self.assertEqual(game.state, GameState.VICTORY)
+        self.assertEqual(game.stage, 3)
+        self.assertGreater(self.scoreboard.data["memory"]["games_played"], 0)
+        self.assertEqual(self.scoreboard.data["memory"]["high_score"], game.score)
 
         game.cleanup()
 
@@ -172,6 +326,57 @@ class TestHeadlessGames(unittest.TestCase):
         self.assertEqual(game.lives, 0)
         self.assertEqual(game.state, GameState.GAME_OVER)
         self.assertGreater(self.scoreboard.data["invaders"]["games_played"], 0)
+
+        game.cleanup()
+
+    def test_memory_game_headless_lifecycle(self):
+        game = MemoryGame(self.config, self.scoreboard, self.sound, screen=None, rng_seed=11)
+        game.setup()
+        self.assertEqual(game.state, GameState.PLAYING)
+        self.assertEqual(game.stage, 1)
+        self.assertEqual(len(game.tiles), 12)
+
+        # Cursor wrap-around movement
+        game.move_cursor(-1, -1)
+        self.assertEqual((game.cursor_row, game.cursor_col), (game.rows - 1, game.cols - 1))
+
+        # Trigger a deliberate mismatch and verify reveal delay flips tiles back
+        first_tile = game.tiles[0]
+        mismatch_tile = next(t for t in game.tiles[1:] if t.pair_id != first_tile.pair_id)
+        self.assertTrue(game.flip_card(first_tile.row, first_tile.col))
+        self.assertTrue(game.flip_card(mismatch_tile.row, mismatch_tile.col))
+        self.assertEqual(game.moves, 1)
+        self.assertEqual(game.combo, 0)
+        self.assertGreater(game.mismatch_timer, 0.0)
+        # Blocked while mismatch reveal timer is active
+        self.assertFalse(game.flip_card(0, 1))
+
+        game.update(self.config.memory_mismatch_delay + 0.05)
+        self.assertEqual(game.mismatch_timer, 0.0)
+        self.assertFalse(first_tile.is_flipped)
+        self.assertFalse(mismatch_tile.is_flipped)
+
+        # Mouse click hit-test on a matching pair
+        partner = next(t for t in game.tiles[1:] if t.pair_id == first_tile.pair_id)
+        self.assertTrue(game.handle_click(first_tile.box.center_x, first_tile.box.center_y))
+        self.assertTrue(game.handle_click(partner.box.center_x, partner.box.center_y))
+        self.assertTrue(first_tile.is_matched)
+        self.assertTrue(partner.is_matched)
+        self.assertEqual(game.combo, 1)
+        self.assertGreater(game.score, 0)
+
+        # Clear remaining pairs across all 3 stages to reach Victory
+        while game.state == GameState.PLAYING:
+            unmatched = [t for t in game.tiles if not t.is_matched]
+            a = unmatched[0]
+            b = next(t for t in unmatched[1:] if t.pair_id == a.pair_id)
+            self.assertTrue(game.flip_card(a.row, a.col))
+            self.assertTrue(game.flip_card(b.row, b.col))
+
+        self.assertEqual(game.state, GameState.VICTORY)
+        self.assertEqual(game.stage, 3)
+        self.assertGreater(self.scoreboard.data["memory"]["games_played"], 0)
+        self.assertEqual(self.scoreboard.data["memory"]["high_score"], game.score)
 
         game.cleanup()
 

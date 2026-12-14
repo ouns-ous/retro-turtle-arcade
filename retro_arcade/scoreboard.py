@@ -45,6 +45,14 @@ class ScoreManager:
             "games_played": 0,
             "leaderboard": [],
         },
+        "memory": {
+            "high_score": 0,
+            "best_stage": 1,
+            "best_combo": 0,
+            "fewest_moves": 0,
+            "games_played": 0,
+            "leaderboard": [],
+        },
     }
 
     def __init__(self, filepath: str = "scores.json"):
@@ -172,6 +180,38 @@ class ScoreManager:
         self.save()
         return is_new_high
 
+    # Neon Memory Matrix stats
+    def record_memory_score(
+        self, player: str, score: int, stage: int, moves: int, max_combo: int
+    ) -> bool:
+        """Records a Neon Memory Matrix run. Returns True if new high score."""
+        m_stats = self.data["memory"]
+        m_stats["games_played"] = m_stats.get("games_played", 0) + 1
+        is_new_high = score > m_stats.get("high_score", 0)
+        if is_new_high:
+            m_stats["high_score"] = score
+        if stage > m_stats.get("best_stage", 1):
+            m_stats["best_stage"] = stage
+        if max_combo > m_stats.get("best_combo", 0):
+            m_stats["best_combo"] = max_combo
+        prev_fewest = m_stats.get("fewest_moves", 0)
+        if moves > 0 and (prev_fewest == 0 or moves < prev_fewest):
+            m_stats["fewest_moves"] = moves
+
+        leaderboard = m_stats.setdefault("leaderboard", [])
+        leaderboard.append({
+            "player": player,
+            "score": score,
+            "stage": stage,
+            "moves": moves,
+            "max_combo": max_combo,
+            "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+        leaderboard.sort(key=lambda x: x["score"], reverse=True)
+        m_stats["leaderboard"] = leaderboard[:10]
+        self.save()
+        return is_new_high
+
     def format_leaderboard_text(self) -> str:
         """Generate formatted ASCII tables for console output."""
         lines = [
@@ -233,6 +273,25 @@ class ScoreManager:
                 wv = str(entry.get("wave", 1)).rjust(6)
                 dt = entry.get("date", "")
                 lines.append(f"  #{idx:<3} | {p_name} | {sc} | {wv} | {dt}")
+        else:
+            lines.append("  (No games recorded yet)")
+
+        mem_stats = self.data["memory"]
+        lines.extend([
+            "",
+            "--- 5. NEON MEMORY MATRIX TOP SCORES ---",
+            f"  High Score: {mem_stats.get('high_score', 0)} pts  |  Best Stage: {mem_stats.get('best_stage', 1)}  |  Best Combo: {mem_stats.get('best_combo', 0)}x",
+        ])
+        mem_board = mem_stats.get("leaderboard", [])
+        if mem_board:
+            lines.append("  Rank | Player         | Score  | Moves  | Date")
+            lines.append("  " + "-" * 52)
+            for idx, entry in enumerate(mem_board[:5], 1):
+                p_name = entry.get("player", "Player")[:14].ljust(14)
+                sc = str(entry.get("score", 0)).rjust(6)
+                mv = str(entry.get("moves", 0)).rjust(6)
+                dt = entry.get("date", "")
+                lines.append(f"  #{idx:<3} | {p_name} | {sc} | {mv} | {dt}")
         else:
             lines.append("  (No games recorded yet)")
 

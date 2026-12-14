@@ -7,7 +7,7 @@ from .config import ArcadeConfig, THEMES
 from .scoreboard import ScoreManager
 from .audio import SoundManager
 from .engine import ArcadeEngine
-from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame
+from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame, MemoryGame
 from . import __version__
 
 
@@ -18,7 +18,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--game",
-        choices=["menu", "pong", "snake", "breakout", "invaders"],
+        choices=["menu", "pong", "snake", "breakout", "invaders", "memory"],
         default="menu",
         help="Directly launch a specific game or open the main menu (default: menu)",
     )
@@ -52,7 +52,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--headless-sim",
-        choices=["pong", "snake", "breakout", "invaders"],
+        choices=["pong", "snake", "breakout", "invaders", "memory"],
         help="Run a headless physics simulation benchmark without launching a GUI",
     )
     parser.add_argument(
@@ -122,6 +122,67 @@ def run_headless_simulation(game_name: str, steps: int, config: ArcadeConfig) ->
         print(f"  Score: {game.score}")
         print(f"  Remaining Lives: {game.lives}")
 
+    elif game_name == "memory":
+        game = MemoryGame(config, score_mgr, sound_mgr, screen=None, rng_seed=42)
+        game.setup()
+        known_locations: dict[int, list[tuple[int, int]]] = {}
+        pending_pair: list[tuple[int, int]] = []
+        active_stage = game.stage
+
+        for _ in range(steps):
+            if game.state.name == "VICTORY":
+                break
+            if game.stage != active_stage:
+                active_stage = game.stage
+                known_locations.clear()
+                pending_pair.clear()
+            if game.mismatch_timer > 0.0:
+                game.update(0.016)
+                continue
+
+            if len(game.flipped_indices) == 1:
+                first_tile = game.tiles[game.flipped_indices[0]]
+                known_match = [
+                    (r, c)
+                    for r, c in known_locations.get(first_tile.pair_id, [])
+                    if (r, c) != (first_tile.row, first_tile.col)
+                ]
+                if known_match:
+                    game.flip_card(*known_match[0])
+                    game.update(0.016)
+                    continue
+
+            if not pending_pair:
+                for pid, pos_list in known_locations.items():
+                    unmatched = [
+                        (r, c)
+                        for r, c in pos_list
+                        if (t := game.get_tile(r, c)) is not None and not t.is_matched
+                    ]
+                    if len(unmatched) == 2:
+                        pending_pair = unmatched
+                        break
+
+            if pending_pair:
+                r, c = pending_pair.pop(0)
+                game.flip_card(r, c)
+            else:
+                for t in game.tiles:
+                    if not t.is_revealed and (t.row, t.col) not in known_locations.get(t.pair_id, []):
+                        known_locations.setdefault(t.pair_id, []).append((t.row, t.col))
+                        game.flip_card(t.row, t.col)
+                        break
+
+            game.update(0.016)
+
+        print("Simulation completed successfully.")
+        print(f"  Stage: {game.stage}/{len(game.STAGES)}")
+        print(f"  Pairs Matched: {game.pairs_matched}")
+        print(f"  Moves: {game.moves}")
+        print(f"  Max Combo: {game.max_combo}x")
+        print(f"  Score: {game.score}")
+        print(f"  Game State: {game.state.name}")
+
     elif game_name == "invaders":
         game = InvadersGame(config, score_mgr, sound_mgr, screen=None, rng_seed=42)
         game.setup()
@@ -142,6 +203,67 @@ def run_headless_simulation(game_name: str, steps: int, config: ArcadeConfig) ->
         print(f"  Aliens Defeated: {game.aliens_defeated}")
         print(f"  Score: {game.score}")
         print(f"  Remaining Lives: {game.lives}")
+
+    elif game_name == "memory":
+        game = MemoryGame(config, score_mgr, sound_mgr, screen=None, rng_seed=42)
+        game.setup()
+        known_locations: dict[int, list[tuple[int, int]]] = {}
+        pending_pair: list[tuple[int, int]] = []
+        active_stage = game.stage
+
+        for _ in range(steps):
+            if game.state.name == "VICTORY":
+                break
+            if game.stage != active_stage:
+                active_stage = game.stage
+                known_locations.clear()
+                pending_pair.clear()
+            if game.mismatch_timer > 0.0:
+                game.update(0.016)
+                continue
+
+            if len(game.flipped_indices) == 1:
+                first_tile = game.tiles[game.flipped_indices[0]]
+                known_match = [
+                    (r, c)
+                    for r, c in known_locations.get(first_tile.pair_id, [])
+                    if (r, c) != (first_tile.row, first_tile.col)
+                ]
+                if known_match:
+                    game.flip_card(*known_match[0])
+                    game.update(0.016)
+                    continue
+
+            if not pending_pair:
+                for pid, pos_list in known_locations.items():
+                    unmatched = [
+                        (r, c)
+                        for r, c in pos_list
+                        if (t := game.get_tile(r, c)) is not None and not t.is_matched
+                    ]
+                    if len(unmatched) == 2:
+                        pending_pair = unmatched
+                        break
+
+            if pending_pair:
+                r, c = pending_pair.pop(0)
+                game.flip_card(r, c)
+            else:
+                for t in game.tiles:
+                    if not t.is_revealed and (t.row, t.col) not in known_locations.get(t.pair_id, []):
+                        known_locations.setdefault(t.pair_id, []).append((t.row, t.col))
+                        game.flip_card(t.row, t.col)
+                        break
+
+            game.update(0.016)
+
+        print("Simulation completed successfully.")
+        print(f"  Stage: {game.stage}/{len(game.STAGES)}")
+        print(f"  Pairs Matched: {game.pairs_matched}")
+        print(f"  Moves: {game.moves}")
+        print(f"  Max Combo: {game.max_combo}x")
+        print(f"  Score: {game.score}")
+        print(f"  Game State: {game.state.name}")
 
     print("[Simulation] Physics, collision detection, and score records verified 100% OK!\n")
 
@@ -178,6 +300,8 @@ def main() -> None:
             engine.launch_activity("breakout")
         elif args.game == "invaders":
             engine.launch_activity("invaders")
+        elif args.game == "memory":
+            engine.launch_activity("memory")
 
         engine.is_running = True
         engine._schedule_tick()

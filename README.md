@@ -1,6 +1,6 @@
 # 🕹️ Retro Turtle Arcade
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/ouns-ous/retro-turtle-arcade)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/ouns-ous/retro-turtle-arcade)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-3776ab.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-Zero%20(Stdlib)-success.svg)](requirements.txt)
@@ -12,11 +12,12 @@ A modular, feature-packed retro arcade suite and 2D physics engine built entirel
 
 ## 🌟 Highlights
 
-- **4 Complete Classic Arcade Games**:
+- **5 Complete Classic Arcade Games**:
   - **Retro Pong Arena**: 1-Player vs predictive AI (4 difficulty tiers) or 2-Player local co-op/versus, dynamic ball speed curves, angle reflections based on paddle impact offsets, and dynamic power-ups (Paddle Expand, Speed Burst, Slow-Mo).
   - **Neon Cyber Snake**: Direction-buffered responsive input (no accidental self-kills), special fruits (Golden Apple, Speed Berry), dynamic combo multipliers, and wall wrap-around toggle.
   - **Quantum Breakout**: Multi-row colored bricks with armor hit points, paddle deflection physics, falling lives system, and victory sequence.
-  - **Cyber Invaders (New in v1.1.0)**: Wave-based alien formation shooter with escalating march speed, armored commanders, 4 destructible defense bunkers, mid-air laser interception, and multi-wave progression.
+  - **Cyber Invaders**: Wave-based alien formation shooter with escalating march speed, armored commanders, 4 destructible defense bunkers, mid-air laser interception, and multi-wave progression.
+  - **Neon Memory Matrix (New in v1.2.0)**: Multi-stage tile-flipping memory puzzle (`3x4` -> `4x4` -> `4x6`) with 12 custom vector geometric glyphs, streak combo multipliers, non-blocking mismatch reveal delay, and dual keyboard + mouse click controls.
 - **Interactive Arcade Cabinet Hub**:
   - Animated neon menu launcher with keyboard navigation (`Up/Down`, `W/S`, `Enter`) and live theme cycling (`T`).
   - Seamless in-game return to menu (`ESC`) without restarting Python.
@@ -59,7 +60,8 @@ retro-turtle-arcade/
 │       ├── pong.py             # Retro Pong game
 │       ├── snake.py            # Neon Cyber Snake game
 │       ├── breakout.py         # Quantum Breakout game
-│       └── invaders.py         # Cyber Invaders wave shooter (v1.1.0)
+│       ├── invaders.py         # Cyber Invaders wave shooter
+│       └── memory.py           # Neon Memory Matrix tile game (v1.2.0)
 └── tests/                      # Comprehensive unit test suite
     ├── __init__.py
     ├── test_physics.py         # Math and collision unit tests
@@ -104,6 +106,12 @@ retro-turtle-arcade/
 | **Starfighter Movement** | `Left / Right Arrows` or `A / D` |
 | **Fire Laser** | `Spacebar` |
 
+### Neon Memory Matrix
+| Action | Keybinding / Input |
+| :--- | :--- |
+| **Move Tile Cursor** | `Arrow Keys` or `W, A, S, D` |
+| **Flip Tile** | `Spacebar`, `Enter`, or `Left Mouse Click` |
+
 ---
 
 ## 🚀 Quick Start
@@ -129,6 +137,9 @@ python main.py --game breakout
 
 # Launch Cyber Invaders
 python main.py --game invaders
+
+# Launch Neon Memory Matrix
+python main.py --game memory
 ```
 
 ### 3. Customize Themes & Audio
@@ -152,6 +163,7 @@ python main.py --headless-sim pong --sim-steps 500
 python main.py --headless-sim snake --sim-steps 300
 python main.py --headless-sim breakout --sim-steps 400
 python main.py --headless-sim invaders --sim-steps 400
+python main.py --headless-sim memory --sim-steps 600
 ```
 
 ---

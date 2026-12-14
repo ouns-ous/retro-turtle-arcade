@@ -100,6 +100,10 @@ class ArcadeConfig:
     invaders_player_speed: float = 280.0
     invaders_fire_cooldown: float = 0.35
 
+    # Neon Memory Matrix settings
+    memory_mismatch_delay: float = 0.75
+    memory_start_stage: int = 1
+
     @property
     def theme(self) -> Theme:
         return THEMES.get(self.theme_name, THEMES["neon"])

@@ -7,7 +7,14 @@ from typing import Optional
 from .config import ArcadeConfig
 from .scoreboard import ScoreManager
 from .audio import SoundManager
-from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame, MemoryGame
+from .games import (
+    PongGame,
+    SnakeGame,
+    BreakoutGame,
+    InvadersGame,
+    MemoryGame,
+    TicTacToeGame,
+)
 from .menu import ArcadeMenu
 
 
@@ -101,6 +108,14 @@ class ArcadeEngine:
         elif action == "memory":
             self.current_game = MemoryGame(
                 self.config, self.scoreboard, self.sound, self.screen
+            )
+        elif action in ("tictactoe", "tictactoe_1p"):
+            self.current_game = TicTacToeGame(
+                self.config, self.scoreboard, self.sound, self.screen, two_player=False
+            )
+        elif action == "tictactoe_2p":
+            self.current_game = TicTacToeGame(
+                self.config, self.scoreboard, self.sound, self.screen, two_player=True
             )
 
         if self.current_game:

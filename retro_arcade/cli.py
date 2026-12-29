@@ -7,7 +7,15 @@ from .config import ArcadeConfig, THEMES
 from .scoreboard import ScoreManager
 from .audio import SoundManager
 from .engine import ArcadeEngine
-from .games import PongGame, SnakeGame, BreakoutGame, InvadersGame, MemoryGame
+from .games import (
+    PongGame,
+    SnakeGame,
+    BreakoutGame,
+    InvadersGame,
+    MemoryGame,
+    TicTacToeGame,
+)
+from .games.tictactoe import choose_ai_move
 from . import __version__
 
 
@@ -18,7 +26,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--game",
-        choices=["menu", "pong", "snake", "breakout", "invaders", "memory"],
+        choices=["menu", "pong", "snake", "breakout", "invaders", "memory", "tictactoe"],
         default="menu",
         help="Directly launch a specific game or open the main menu (default: menu)",
     )
@@ -26,13 +34,13 @@ def parse_arguments() -> argparse.Namespace:
         "--mode",
         choices=["1p", "2p"],
         default="1p",
-        help="Pong game mode: 1-Player vs AI or 2-Player local versus (default: 1p)",
+        help="Game mode for Pong or Tic-Tac-Toe: 1-Player vs AI or 2-Player local (default: 1p)",
     )
     parser.add_argument(
         "--difficulty",
         choices=["easy", "medium", "hard", "impossible"],
         default="medium",
-        help="AI difficulty level for 1-Player Pong (default: medium)",
+        help="AI difficulty level for 1-Player Pong / Tic-Tac-Toe (default: medium)",
     )
     parser.add_argument(
         "--theme",
@@ -52,7 +60,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--headless-sim",
-        choices=["pong", "snake", "breakout", "invaders", "memory"],
+        choices=["pong", "snake", "breakout", "invaders", "memory", "tictactoe"],
         help="Run a headless physics simulation benchmark without launching a GUI",
     )
     parser.add_argument(
@@ -265,6 +273,37 @@ def run_headless_simulation(game_name: str, steps: int, config: ArcadeConfig) ->
         print(f"  Score: {game.score}")
         print(f"  Game State: {game.state.name}")
 
+    elif game_name == "tictactoe":
+        game = TicTacToeGame(
+            config,
+            score_mgr,
+            sound_mgr,
+            screen=None,
+            two_player=False,
+            difficulty=config.tictactoe_ai_difficulty,
+            rng_seed=42,
+        )
+        game.setup()
+        for _ in range(steps):
+            if game.state.name in ("VICTORY", "GAME_OVER"):
+                break
+            if game.round_finished:
+                game.next_round()
+                continue
+            if game.current_turn == "X":
+                move_idx = choose_ai_move(
+                    game.board, ai_mark="X", difficulty="impossible", rng=game._rng
+                )
+                if move_idx is not None:
+                    game.place_at_index(move_idx)
+            game.update(0.05)
+
+        print("Simulation completed successfully.")
+        print(f"  Rounds Played: {game.round_number}")
+        print(f"  Scoreboard: X {game.x_wins} - O {game.o_wins} (Draws: {game.draws})")
+        print(f"  AI Difficulty: {game.difficulty}")
+        print(f"  Game State: {game.state.name}")
+
     print("[Simulation] Physics, collision detection, and score records verified 100% OK!\n")
 
 
@@ -275,6 +314,7 @@ def main() -> None:
         theme_name=args.theme,
         sound_enabled=not args.mute,
         pong_ai_difficulty=args.difficulty,
+        tictactoe_ai_difficulty=args.difficulty,
     )
 
     if args.leaderboard:
@@ -302,6 +342,9 @@ def main() -> None:
             engine.launch_activity("invaders")
         elif args.game == "memory":
             engine.launch_activity("memory")
+        elif args.game == "tictactoe":
+            action = "tictactoe_2p" if args.mode == "2p" else "tictactoe_1p"
+            engine.launch_activity(action)
 
         engine.is_running = True
         engine._schedule_tick()

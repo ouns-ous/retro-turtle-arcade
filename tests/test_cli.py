@@ -58,6 +58,24 @@ class TestCLI(unittest.TestCase):
             self.assertEqual(args.sim_steps, 80)
             self.assertTrue(args.mute)
 
+    def test_tictactoe_cli_and_headless_sim(self):
+        with patch("sys.argv", [
+            "retro-arcade",
+            "--game", "tictactoe",
+            "--mode", "1p",
+            "--difficulty", "impossible",
+            "--headless-sim", "tictactoe",
+            "--sim-steps", "120",
+            "--mute",
+        ]):
+            args = parse_arguments()
+            self.assertEqual(args.game, "tictactoe")
+            self.assertEqual(args.mode, "1p")
+            self.assertEqual(args.difficulty, "impossible")
+            self.assertEqual(args.headless_sim, "tictactoe")
+            self.assertEqual(args.sim_steps, 120)
+            self.assertTrue(args.mute)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -104,6 +104,11 @@ class ArcadeConfig:
     memory_mismatch_delay: float = 0.75
     memory_start_stage: int = 1
 
+    # Neon Tic-Tac-Toe Arena settings
+    tictactoe_ai_difficulty: str = "hard"  # easy, medium, hard, impossible
+    tictactoe_ai_delay: float = 0.35
+    tictactoe_match_wins: int = 3
+
     @property
     def theme(self) -> Theme:
         return THEMES.get(self.theme_name, THEMES["neon"])

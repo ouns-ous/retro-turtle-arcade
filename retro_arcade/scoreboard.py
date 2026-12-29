@@ -53,6 +53,17 @@ class ScoreManager:
             "games_played": 0,
             "leaderboard": [],
         },
+        "tictactoe": {
+            "x_wins": 0,
+            "o_wins": 0,
+            "ai_wins": 0,
+            "draws": 0,
+            "matches_won": 0,
+            "games_played": 0,
+            "win_streak": 0,
+            "best_streak": 0,
+            "history": [],
+        },
     }
 
     def __init__(self, filepath: str = "scores.json"):
@@ -212,6 +223,47 @@ class ScoreManager:
         self.save()
         return is_new_high
 
+    # Neon Tic-Tac-Toe Arena stats
+    def record_tictactoe_result(
+        self,
+        mode: str,
+        winner: str,
+        difficulty: str = "hard",
+        rounds_played: int = 1,
+        match_complete: bool = True,
+    ) -> None:
+        """Records a Tic-Tac-Toe round or match outcome."""
+        t_stats = self.data["tictactoe"]
+        t_stats["games_played"] = t_stats.get("games_played", 0) + 1
+
+        if winner == "X":
+            t_stats["x_wins"] = t_stats.get("x_wins", 0) + 1
+            t_stats["win_streak"] = t_stats.get("win_streak", 0) + 1
+            if t_stats["win_streak"] > t_stats.get("best_streak", 0):
+                t_stats["best_streak"] = t_stats["win_streak"]
+            if match_complete:
+                t_stats["matches_won"] = t_stats.get("matches_won", 0) + 1
+        elif winner == "AI":
+            t_stats["ai_wins"] = t_stats.get("ai_wins", 0) + 1
+            t_stats["win_streak"] = 0
+        elif winner == "O":
+            t_stats["o_wins"] = t_stats.get("o_wins", 0) + 1
+            t_stats["win_streak"] = 0
+        else:
+            t_stats["draws"] = t_stats.get("draws", 0) + 1
+
+        if match_complete:
+            history = t_stats.setdefault("history", [])
+            history.append({
+                "mode": mode,
+                "winner": winner,
+                "difficulty": difficulty if mode == "1p" else "local",
+                "rounds": rounds_played,
+                "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+            t_stats["history"] = history[-20:]
+        self.save()
+
     def format_leaderboard_text(self) -> str:
         """Generate formatted ASCII tables for console output."""
         lines = [
@@ -294,6 +346,14 @@ class ScoreManager:
                 lines.append(f"  #{idx:<3} | {p_name} | {sc} | {mv} | {dt}")
         else:
             lines.append("  (No games recorded yet)")
+
+        ttt_stats = self.data["tictactoe"]
+        lines.extend([
+            "",
+            "--- 6. NEON TIC-TAC-TOE ARENA ---",
+            f"  X Wins: {ttt_stats.get('x_wins', 0)}  |  O Wins: {ttt_stats.get('o_wins', 0)}  |  AI Wins: {ttt_stats.get('ai_wins', 0)}  |  Draws: {ttt_stats.get('draws', 0)}",
+            f"  Matches Won: {ttt_stats.get('matches_won', 0)}  |  Best X Streak: {ttt_stats.get('best_streak', 0)}",
+        ])
 
         lines.append("=" * 60)
         return "\n".join(lines)

@@ -17,8 +17,9 @@ class ArcadeMenu:
         ("4. QUANTUM BREAKOUT", "breakout"),
         ("5. CYBER INVADERS", "invaders"),
         ("6. NEON MEMORY MATRIX", "memory"),
-        ("7. HALL OF FAME (SCORES)", "leaderboard"),
-        ("8. EXIT ARCADE", "exit"),
+        ("7. NEON TIC-TAC-TOE (1P/2P)", "tictactoe"),
+        ("8. HALL OF FAME (SCORES)", "leaderboard"),
+        ("9. EXIT ARCADE", "exit"),
     ]
 
     def __init__(
@@ -149,7 +150,7 @@ class ArcadeMenu:
 
         # Menu options
         start_y = 75
-        spacing = 32
+        spacing = 30
         for idx, (label, _) in enumerate(self.MENU_ITEMS):
             y = start_y - (idx * spacing)
             self.t_menu.goto(0, y)
@@ -176,11 +177,11 @@ class ArcadeMenu:
 
     def render_leaderboard(self) -> None:
         theme = self.config.theme
-        self.t_menu.goto(0, 200)
+        self.t_menu.goto(0, 205)
         self.t_menu.color(theme.accent)
         self.t_menu.write("HALL OF FAME / HIGH SCORES", align="center", font=("Courier", 20, "bold"))
 
-        self.t_menu.goto(0, 150)
+        self.t_menu.goto(0, 155)
         self.t_menu.color(theme.primary)
         pong_stats = self.scoreboard.data.get("pong", {})
         self.t_menu.write(
@@ -189,7 +190,7 @@ class ArcadeMenu:
             font=("Courier", 12, "bold"),
         )
 
-        self.t_menu.goto(0, 110)
+        self.t_menu.goto(0, 115)
         self.t_menu.color(theme.secondary)
         snake_stats = self.scoreboard.data.get("snake", {})
         self.t_menu.write(
@@ -198,7 +199,7 @@ class ArcadeMenu:
             font=("Courier", 12, "bold"),
         )
 
-        self.t_menu.goto(0, 70)
+        self.t_menu.goto(0, 75)
         self.t_menu.color(theme.primary)
         bk_stats = self.scoreboard.data.get("breakout", {})
         self.t_menu.write(
@@ -207,7 +208,7 @@ class ArcadeMenu:
             font=("Courier", 12, "bold"),
         )
 
-        self.t_menu.goto(0, 30)
+        self.t_menu.goto(0, 35)
         self.t_menu.color(theme.secondary)
         inv_stats = self.scoreboard.data.get("invaders", {})
         self.t_menu.write(
@@ -216,11 +217,20 @@ class ArcadeMenu:
             font=("Courier", 12, "bold"),
         )
 
-        self.t_menu.goto(0, -10)
+        self.t_menu.goto(0, -5)
         self.t_menu.color(theme.primary)
         mem_stats = self.scoreboard.data.get("memory", {})
         self.t_menu.write(
             f"Memory Matrix High Score: {mem_stats.get('high_score', 0)} pts | Best Combo: {mem_stats.get('best_combo', 0)}x",
+            align="center",
+            font=("Courier", 12, "bold"),
+        )
+
+        self.t_menu.goto(0, -45)
+        self.t_menu.color(theme.secondary)
+        ttt_stats = self.scoreboard.data.get("tictactoe", {})
+        self.t_menu.write(
+            f"Tic-Tac-Toe: X Wins: {ttt_stats.get('x_wins', 0)} | AI Wins: {ttt_stats.get('ai_wins', 0)} | Draws: {ttt_stats.get('draws', 0)}",
             align="center",
             font=("Courier", 12, "bold"),
         )

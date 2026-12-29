@@ -23,6 +23,8 @@ class TestScoreManager(unittest.TestCase):
         self.assertEqual(self.mgr.data["invaders"]["max_wave"], 1)
         self.assertEqual(self.mgr.data["memory"]["high_score"], 0)
         self.assertEqual(self.mgr.data["memory"]["best_stage"], 1)
+        self.assertEqual(self.mgr.data["tictactoe"]["x_wins"], 0)
+        self.assertEqual(self.mgr.data["tictactoe"]["ai_wins"], 0)
 
     def test_record_pong_result(self):
         self.mgr.record_pong_result("Player 1", 5, 3, 12)
@@ -76,10 +78,23 @@ class TestScoreManager(unittest.TestCase):
         self.assertEqual(self.mgr.data["memory"]["high_score"], 2400)
         self.assertEqual(self.mgr.data["memory"]["fewest_moves"], 28)
 
+    def test_record_tictactoe_result(self):
+        self.mgr.record_tictactoe_result("1p", "X", difficulty="hard", rounds_played=3)
+        self.mgr.record_tictactoe_result("1p", "X", difficulty="impossible", rounds_played=4)
+        self.assertEqual(self.mgr.data["tictactoe"]["x_wins"], 2)
+        self.assertEqual(self.mgr.data["tictactoe"]["matches_won"], 2)
+        self.assertEqual(self.mgr.data["tictactoe"]["best_streak"], 2)
+
+        self.mgr.record_tictactoe_result("1p", "AI", difficulty="impossible", rounds_played=3)
+        self.assertEqual(self.mgr.data["tictactoe"]["ai_wins"], 1)
+        self.assertEqual(self.mgr.data["tictactoe"]["win_streak"], 0)
+        self.assertEqual(self.mgr.data["tictactoe"]["best_streak"], 2)
+
     def test_format_leaderboard_text(self):
         self.mgr.record_snake_score("PlayerOne", 120, 10)
         self.mgr.record_invaders_score("AceDefender", 640, 2, 32)
         self.mgr.record_memory_score("MatrixWiz", 1850, 3, 30, 5)
+        self.mgr.record_tictactoe_result("1p", "X", difficulty="hard", rounds_played=3)
         text = self.mgr.format_leaderboard_text()
         self.assertIn("RETRO TURTLE ARCADE - HALL OF FAME", text)
         self.assertIn("PlayerOne", text)
@@ -87,6 +102,7 @@ class TestScoreManager(unittest.TestCase):
         self.assertIn("MatrixWiz", text)
         self.assertIn("CYBER INVADERS TOP SCORES", text)
         self.assertIn("NEON MEMORY MATRIX TOP SCORES", text)
+        self.assertIn("NEON TIC-TAC-TOE ARENA", text)
 
 
 if __name__ == "__main__":
